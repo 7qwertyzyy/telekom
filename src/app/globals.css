@@ -1,26 +1,144 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #eef2f7;
+  --foreground: #0f172a;
+  --card: #f3f6fb;
+  --card-foreground: #0f172a;
+  --border: #dbe2ea;
+  --input: #dbe2ea;
+  --primary: #e20074;
+  --primary-foreground: #ffffff;
+  --secondary: #fde7f3;
+  --secondary-foreground: #0f172a;
+  --muted: #f1f5f9;
+  --muted-foreground: #eef2f7;
+  --accent: #fde7f3;
+  --accent-foreground: #0f172a;
+  --destructive: #ef4444;
+  --destructive-foreground: #ffffff;
+  --ring: #e20074;
+  --radius: 0.5rem;
+}
+
+.dark {
+  --background: #1a1a1a;
+  --foreground: #e5e7eb;
+  --card: #242424;
+  --card-foreground: #e5e7eb;
+  --border: #333333;
+  --input: #2e2e2e;
+  --primary: #e20074;
+  --primary-foreground: #ffffff;
+  --secondary: #2e2e2e;
+  --secondary-foreground: #e5e7eb;
+  --muted: #2a2a2a;
+  --muted-foreground: #9ca3af;
+  --accent: #2e2e2e;
+  --accent-foreground: #e5e7eb;
+  --destructive: #f87171;
+  --destructive-foreground: #1a1a1a;
+  --ring: #e20074;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  transition: background-color 160ms ease, color 160ms ease;
 }
+
+* {
+  box-sizing: border-box;
+}
+
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+/* Remove all hardcoded white surfaces globally */
+.bg-white,
+.bg-white\/90,
+.bg-white\/80,
+.bg-white\/70,
+.bg-white\/60,
+.bg-white\/50 {
+  background-color: var(--card) !important;
+}
+
+.hover\:bg-white:hover,
+.hover\:bg-white\/90:hover,
+.hover\:bg-white\/80:hover {
+  background-color: var(--muted) !important;
+}
+
+.data-\[state\=active\]\:bg-white[data-state="active"] {
+  background-color: var(--card) !important;
+}
+
+.border-white,
+.border-gray-200 {
+  border-color: var(--border) !important;
+}
+
+/* ── Dark mode: neutralize all hardcoded light/white surfaces ── */
+.dark .bg-gray-50,
+.dark .bg-gray-100 {
+  background-color: var(--muted) !important;
+}
+
+.dark .hover\:bg-gray-50:hover,
+.dark .hover\:bg-gray-100:hover {
+  background-color: var(--secondary) !important;
+}
+
+.dark .border-gray-100,
+.dark .border-gray-200 {
+  border-color: var(--border) !important;
+}
+
+/* ── Dark mode: fix blue-tinted Tailwind dark-gray classes ── */
+.dark .dark\:bg-gray-950 {
+  background-color: #1a1a1a !important;
+}
+
+.dark .dark\:bg-gray-900 {
+  background-color: var(--card) !important;
+}
+
+.dark .dark\:bg-gray-800,
+.dark .dark\:hover\:bg-gray-800:hover {
+  background-color: #2e2e2e !important;
+}
+
+.dark .dark\:border-gray-800,
+.dark .dark\:border-gray-700 {
+  border-color: var(--border) !important;
+}
+
+/* ── Dark mode: white text ── */
+.dark .text-gray-900,
+.dark .text-gray-800 {
+  color: var(--foreground) !important;
+}
+
+.dark .text-gray-700,
+.dark .text-gray-600 {
+  color: #d1d5db !important;
+}
+
+.dark .text-gray-500 {
+  color: #9ca3af !important;
+}
+
+/* ── Scrollbars global ausblenden ── */
+*::-webkit-scrollbar { display: none; }
+* { -ms-overflow-style: none; scrollbar-width: none; }

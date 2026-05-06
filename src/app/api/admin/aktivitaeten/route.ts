@@ -1,0 +1,34 @@
+import { NextRequest, NextResponse } from "next/server";
+import { prisma } from "@/lib/prisma";
+import { getSession } from "@/lib/auth";
+
+export async function GET(req: NextRequest) {
+  const session = await getSession();
+  if (!session || (session.role !== "ADMIN" && session.role !== "MANAGER")) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
+  const { searchParams } = new URL(req.url);
+  const userId = searchParams.get("userId") || undefined;
+  const type   = searchParams.get("type")   || undefined;
+  const days   = parseInt(searchParams.get("days") || "30");
+
+  const since = new Date();
+  since.setDate(since.getDate() - days);
+
+  const interactions = await prisma.interaction.findMany({
+    where: {
+      ...(userId ? { userId }                             : {}),
+      ...(type   ? { type: type as never }               : {}),
+      createdAt: { gte: since },
+    },
+    include: {
+      user:     { select: { id: true, name: true } },
+      customer: { select: { id: true, firstName: true, lastName: true, phone: true } },
+    },
+    orderBy: { createdAt: "desc" },
+    take: 300,
+  });
+
+  return NextResponse.json(interactions);
+}

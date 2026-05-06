@@ -1,0 +1,15 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(Get-ChildItem -Path \"C:\\\\Users\\\\raxxm\\\\telecom-sales-os\" -Recurse -Directory)",
+      "Bash(Select-Object -ExpandProperty FullName)",
+      "Bash(Sort-Object)",
+      "Bash(Get-ChildItem -Path \"C:\\\\Users\\\\raxxm\\\\telecom-sales-os\\\\src\\\\app\\\\api\\\\kunden\" -Recurse)",
+      "Bash(Select-Object FullName)",
+      "PowerShell(Get-ChildItem -Path \"C:\\\\Users\\\\raxxm\\\\telecom-sales-os\\\\src\\\\app\\\\api\" -Recurse -File | Where-Object {$_.Name -match \"route\"} | Select-Object -ExpandProperty FullName | Sort-Object)",
+      "Bash(Get-ChildItem *)",
+      "Bash(npx tsc *)",
+      "Bash(grep -n 'UserFindManyArgs\\\\|User$assignedCustomersArgs' 'C:\\\\Users\\\\raxxm\\\\telecom-sales-os\\\\src\\\\generated\\\\prisma\\\\index.d.ts')"
+    ]
+  }
+}
