@@ -37,7 +37,7 @@ interface CommissionRule {
 }
 
 interface RepDetail {
-  user: { id: string; name: string; email: string; phone: string | null; role: string; createdAt: string };
+  user: { id: string; name: string; email: string; phone: string | null; role: string; active: boolean; createdAt: string };
   stats: { wonDeals: number; activeDeals: number; openTasks: number; overdueTasks: number; totalCommission: number };
   tasks: Array<{ id: string; title: string; taskType: string; status: string; dueDate: string | null; priority: string; customer: { id: string; firstName: string; lastName: string } | null }>;
   opportunities: Array<{ id: string; type: string; status: string; estimatedRevenue: number | null; probability: number; customer: { id: string; firstName: string; lastName: string } }>;
