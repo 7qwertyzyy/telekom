@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getSession } from "@/lib/auth";
+import type { TaskStatus, TaskPriority, TaskType } from "@/generated/prisma";
 
 export async function GET(req: NextRequest) {
   const session = await getSession();
@@ -16,10 +17,10 @@ export async function GET(req: NextRequest) {
 
   const tasks = await prisma.task.findMany({
     where: {
-      ...(userId   ? { assignedUserId: userId } : {}),
-      ...(status   ? { status }                 : {}),
-      ...(priority ? { priority }               : {}),
-      ...(taskType ? { taskType }               : {}),
+      ...(userId   ? { assignedUserId: userId }             : {}),
+      ...(status   ? { status: status as TaskStatus }       : {}),
+      ...(priority ? { priority: priority as TaskPriority } : {}),
+      ...(taskType ? { taskType: taskType as TaskType }     : {}),
     },
     include: {
       customer:     { select: { id: true, firstName: true, lastName: true, phone: true } },
