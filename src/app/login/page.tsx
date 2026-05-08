@@ -107,7 +107,7 @@ export default function LoginPage() {
         </Card>
 
         <p className="text-center text-gray-500 text-xs mt-6">
-          © 2025 Telekom | RevenueDesk
+          © 2026 Telekom | RevenueDesk
         </p>
       </div>
     </div>
