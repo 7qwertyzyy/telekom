@@ -58,8 +58,27 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
 
   const data = await req.json();
 
+  // Detect status transitions for reactivation tracking
+  let reactivationData: { reactivatedAt?: Date | null } = {};
+  if (data.status) {
+    const existing = await prisma.customer.findFirst({
+      where: { id, ...(!isAdmin ? { assignedUserId: session.userId } : {}) },
+      select: { status: true },
+    });
+    if (existing) {
+      if (existing.status === "INAKTIV" && data.status !== "INAKTIV") {
+        // Reactivation: record the timestamp
+        reactivationData = { reactivatedAt: new Date() };
+      } else if (data.status === "INAKTIV") {
+        // Going inactive (or back to inactive): clear reactivation marker
+        reactivationData = { reactivatedAt: null };
+      }
+    }
+  }
+
   const updateData = {
     ...data,
+    ...reactivationData,
     ...(data.birthDate !== undefined ? { birthDate: data.birthDate ? new Date(data.birthDate as string) : null } : {}),
     ...(data.nextContactAt !== undefined ? { nextContactAt: data.nextContactAt ? new Date(data.nextContactAt as string) : null } : {}),
     ...(data.lastContactAt !== undefined ? { lastContactAt: data.lastContactAt ? new Date(data.lastContactAt as string) : null } : {}),

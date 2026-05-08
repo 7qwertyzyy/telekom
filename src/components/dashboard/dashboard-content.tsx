@@ -301,7 +301,7 @@ function LeiterDashboard({ data, userName, userRole }: { data: DashboardData | n
         <div className="flex items-start justify-between">
           <div>
             <p className="text-slate-400 text-xs font-medium uppercase tracking-widest mb-1">
-              {userRole === "ADMIN" ? "Administrator" : "Manager"}
+              {userRole === "ADMIN" ? "Administrator" : "Teamleiter"}
             </p>
             <h2 className="text-xl font-bold">Guten Tag, {userName}</h2>
             <p className="text-slate-300 text-sm mt-1">

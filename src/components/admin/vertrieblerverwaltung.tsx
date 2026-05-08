@@ -9,11 +9,16 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "
 import {
   Plus, DollarSign, X, CheckCircle2, Clock,
   TrendingUp, ChevronRight, Phone, Mail, Activity,
-  Trash2, KeyRound, UserX, UserCheck, Eye, EyeOff,
+  Trash2, KeyRound, UserX, UserCheck, Eye, EyeOff, UsersRound, ShieldCheck,
 } from "lucide-react";
 import { CommissionRuleDialog } from "./commission-rule-dialog";
 import { formatCurrency, formatDate, opportunityTypeLabels } from "@/lib/utils";
 import Link from "next/link";
+
+interface TeamBrief {
+  id: string;
+  name: string;
+}
 
 interface Vertriebler {
   id: string;
@@ -23,6 +28,8 @@ interface Vertriebler {
   phone: string | null;
   active: boolean;
   commissionRules: CommissionRule[];
+  managedTeams: TeamBrief[];
+  teamMemberships: { team: TeamBrief }[];
   _count: { assignedCustomers: number; commissions: number };
 }
 
@@ -37,7 +44,11 @@ interface CommissionRule {
 }
 
 interface RepDetail {
-  user: { id: string; name: string; email: string; phone: string | null; role: string; active: boolean; createdAt: string };
+  user: {
+    id: string; name: string; email: string; phone: string | null; role: string; active: boolean; createdAt: string;
+    managedTeams: Array<{ id: string; name: string; description: string | null; members: Array<{ user: { id: string; name: string } }> }>;
+    teamMemberships: Array<{ team: { id: string; name: string; manager: { id: string; name: string } | null } }>;
+  };
   stats: { wonDeals: number; activeDeals: number; openTasks: number; overdueTasks: number; totalCommission: number };
   tasks: Array<{ id: string; title: string; taskType: string; status: string; dueDate: string | null; priority: string; customer: { id: string; firstName: string; lastName: string } | null }>;
   opportunities: Array<{ id: string; type: string; status: string; estimatedRevenue: number | null; probability: number; customer: { id: string; firstName: string; lastName: string } }>;
@@ -55,7 +66,8 @@ const dealStatusColors: Record<string, string> = {
   KONTAKTIERT: "bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300",
 };
 
-export function VertrieblerverwaltungView() {
+export function VertrieblerverwaltungView({ userRole }: { userRole: string }) {
+  const isSuperAdmin = userRole === "ADMIN";
   const [vertriebler, setVertriebler] = useState<Vertriebler[]>([]);
   const [loading, setLoading]         = useState(true);
   const [showNewDialog, setShowNewDialog] = useState(false);
@@ -136,12 +148,14 @@ export function VertrieblerverwaltungView() {
     <div className="space-y-6">
       <div className="flex justify-between items-center">
         <div>
-          <h2 className="text-lg font-bold text-[var(--foreground)]">Vertriebler</h2>
+          <h2 className="text-lg font-bold text-[var(--foreground)]">Mitarbeiter</h2>
           <p className="text-sm text-[var(--muted-foreground)]">{vertriebler.length} Einträge</p>
         </div>
-        <Button onClick={() => setShowNewDialog(true)}>
-          <Plus className="h-4 w-4 mr-1" /> Vertriebler anlegen
-        </Button>
+        {isSuperAdmin && (
+          <Button onClick={() => setShowNewDialog(true)}>
+            <Plus className="h-4 w-4 mr-1" /> Mitarbeiter anlegen
+          </Button>
+        )}
       </div>
 
       {loading ? (
@@ -170,7 +184,9 @@ export function VertrieblerverwaltungView() {
                     v.role === "ADMIN" ? "bg-red-100 text-red-700" :
                     v.role === "MANAGER" ? "bg-purple-100 text-purple-700" :
                     "bg-blue-100 text-blue-700"
-                  }`}>{v.role}</span>
+                  }`}>
+                    {v.role === "MANAGER" ? "Teamleiter" : v.role === "ADMIN" ? "Admin" : "Vertriebler"}
+                  </span>
                   <span className={`text-[10px] px-1.5 py-0.5 rounded-full font-medium ${v.active ? "bg-green-100 text-green-700" : "bg-gray-100 text-gray-500"}`}>
                     {v.active ? "Aktiv" : "Inaktiv"}
                   </span>
@@ -194,6 +210,22 @@ export function VertrieblerverwaltungView() {
                     <div key={rule.id} className="text-[11px] text-[var(--muted-foreground)] bg-[var(--muted)] px-2 py-1 rounded mb-1 truncate">
                       {rule.ruleName}: {rule.ruleType === "FIXED" ? `${rule.fixedAmount}€` : `${rule.percentage}%`}
                     </div>
+                  ))}
+                </div>
+              )}
+
+              {/* Team-Badges */}
+              {(v.managedTeams.length > 0 || v.teamMemberships.length > 0) && (
+                <div className="flex flex-wrap gap-1 mb-3">
+                  {v.managedTeams.map(t => (
+                    <span key={t.id} className="inline-flex items-center gap-0.5 text-[10px] px-1.5 py-0.5 rounded-full bg-purple-100 text-purple-700 font-medium">
+                      <ShieldCheck className="h-2.5 w-2.5" /> {t.name}
+                    </span>
+                  ))}
+                  {v.teamMemberships.map(m => (
+                    <span key={m.team.id} className="inline-flex items-center gap-0.5 text-[10px] px-1.5 py-0.5 rounded-full bg-blue-100 text-blue-700 font-medium">
+                      <UsersRound className="h-2.5 w-2.5" /> {m.team.name}
+                    </span>
                   ))}
                 </div>
               )}
@@ -223,7 +255,7 @@ export function VertrieblerverwaltungView() {
             <div className="flex items-center justify-between px-5 py-4 border-b border-[var(--border)] sticky top-0 bg-[var(--card)] z-10">
               <h3 className="font-bold text-[var(--foreground)]">{detailRep?.user.name || "Lade..."}</h3>
               <div className="flex items-center gap-1">
-                {detailRep && (
+                {detailRep && isSuperAdmin && (
                   <>
                     <Button
                       variant="ghost" size="sm"
@@ -303,6 +335,46 @@ export function VertrieblerverwaltungView() {
                     </div>
                   ))}
                 </div>
+
+                {/* Teams */}
+                {(detailRep.user.managedTeams.length > 0 || detailRep.user.teamMemberships.length > 0) && (
+                  <div>
+                    <h4 className="font-semibold text-sm text-[var(--foreground)] flex items-center gap-1.5 mb-3">
+                      <UsersRound className="h-4 w-4" /> Teams
+                    </h4>
+                    <div className="space-y-2">
+                      {detailRep.user.managedTeams.map(team => (
+                        <Link key={team.id} href="/admin/teams"
+                          className="flex items-start gap-3 rounded-lg border border-purple-200 bg-purple-50 dark:bg-purple-900/20 dark:border-purple-800 px-3 py-2.5 hover:border-purple-400 transition-colors">
+                          <div className="mt-0.5">
+                            <ShieldCheck className="h-4 w-4 text-purple-600" />
+                          </div>
+                          <div className="flex-1 min-w-0">
+                            <p className="text-sm font-semibold text-purple-800 dark:text-purple-300">{team.name}</p>
+                            <p className="text-[10px] text-purple-600 dark:text-purple-400">Teamleiter · {team.members.length} Mitglieder</p>
+                            {team.description && <p className="text-[10px] text-purple-500 mt-0.5 truncate">{team.description}</p>}
+                          </div>
+                          <ChevronRight className="h-3.5 w-3.5 text-purple-400 flex-shrink-0 mt-0.5" />
+                        </Link>
+                      ))}
+                      {detailRep.user.teamMemberships.map(m => (
+                        <Link key={m.team.id} href="/admin/teams"
+                          className="flex items-start gap-3 rounded-lg border border-blue-200 bg-blue-50 dark:bg-blue-900/20 dark:border-blue-800 px-3 py-2.5 hover:border-blue-400 transition-colors">
+                          <div className="mt-0.5">
+                            <UsersRound className="h-4 w-4 text-blue-600" />
+                          </div>
+                          <div className="flex-1 min-w-0">
+                            <p className="text-sm font-semibold text-blue-800 dark:text-blue-300">{m.team.name}</p>
+                            <p className="text-[10px] text-blue-600 dark:text-blue-400">
+                              Mitglied{m.team.manager ? ` · Teamleiter: ${m.team.manager.name}` : ""}
+                            </p>
+                          </div>
+                          <ChevronRight className="h-3.5 w-3.5 text-blue-400 flex-shrink-0 mt-0.5" />
+                        </Link>
+                      ))}
+                    </div>
+                  </div>
+                )}
 
                 {/* Open Tasks */}
                 <div>
@@ -448,7 +520,7 @@ export function VertrieblerverwaltungView() {
         </div>
       )}
 
-      {showNewDialog && (
+      {isSuperAdmin && showNewDialog && (
         <NewVertriebler
           onClose={() => setShowNewDialog(false)}
           onSaved={() => { setShowNewDialog(false); fetchVertriebler(); }}
@@ -619,7 +691,7 @@ function NewVertriebler({ onClose, onSaved }: { onClose: () => void; onSaved: ()
   return (
     <Dialog open onOpenChange={onClose}>
       <DialogContent>
-        <DialogHeader><DialogTitle>Neuer Vertriebler</DialogTitle></DialogHeader>
+        <DialogHeader><DialogTitle>Neuer Mitarbeiter</DialogTitle></DialogHeader>
         <div className="space-y-3">
           <div className="space-y-1.5"><Label>Name *</Label><Input value={form.name} onChange={e => setForm({ ...form, name: e.target.value })} placeholder="Max Mustermann" /></div>
           <div className="space-y-1.5"><Label>E-Mail *</Label><Input type="email" value={form.email} onChange={e => setForm({ ...form, email: e.target.value })} placeholder="max@firma.de" /></div>
@@ -631,7 +703,7 @@ function NewVertriebler({ onClose, onSaved }: { onClose: () => void; onSaved: ()
               <SelectTrigger><SelectValue /></SelectTrigger>
               <SelectContent>
                 <SelectItem value="SALES">Vertriebler</SelectItem>
-                <SelectItem value="MANAGER">Manager</SelectItem>
+                <SelectItem value="MANAGER">Teamleiter</SelectItem>
               </SelectContent>
             </Select>
           </div>

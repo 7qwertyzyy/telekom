@@ -9,8 +9,8 @@ export default async function AdminVertriebler() {
   if (user.role !== "ADMIN" && user.role !== "MANAGER") redirect("/dashboard");
 
   return (
-    <MainLayout title="Vertrieblerverwaltung">
-      <VertrieblerverwaltungView />
+    <MainLayout title="Mitarbeiterverwaltung">
+      <VertrieblerverwaltungView userRole={user.role} />
     </MainLayout>
   );
 }

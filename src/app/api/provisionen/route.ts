@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getSession } from "@/lib/auth";
+import { getTeamMemberIds } from "@/lib/team-helpers";
 
 export async function GET(req: NextRequest) {
   const session = await getSession();
@@ -11,9 +12,18 @@ export async function GET(req: NextRequest) {
   const payoutStatus = searchParams.get("payoutStatus");
   const isAdmin = session.role === "ADMIN" || session.role === "MANAGER";
 
+  let scopeFilter: Record<string, unknown> = {};
+  if (!isAdmin) {
+    scopeFilter = { userId: session.userId };
+  } else if (session.role === "MANAGER") {
+    const memberIds = await getTeamMemberIds(session.userId);
+    scopeFilter = { userId: userId && memberIds.includes(userId) ? userId : { in: memberIds } };
+  } else if (userId) {
+    scopeFilter = { userId };
+  }
+
   const where: Record<string, unknown> = {
-    ...(!isAdmin ? { userId: session.userId } : {}),
-    ...(userId && isAdmin ? { userId } : {}),
+    ...scopeFilter,
     ...(payoutStatus ? { payoutStatus } : {}),
   };
 

@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getSession } from "@/lib/auth";
+import { getTeamMemberIds } from "@/lib/team-helpers";
 import type { InteractionType } from "@/generated/prisma";
 
 export async function GET(req: NextRequest) {
@@ -17,10 +18,16 @@ export async function GET(req: NextRequest) {
   const since = new Date();
   since.setDate(since.getDate() - days);
 
+  let userIdFilter: Record<string, unknown> = userId ? { userId } : {};
+  if (session.role === "MANAGER") {
+    const memberIds = await getTeamMemberIds(session.userId);
+    userIdFilter = { userId: userId && memberIds.includes(userId) ? userId : { in: memberIds } };
+  }
+
   const interactions = await prisma.interaction.findMany({
     where: {
-      ...(userId ? { userId }                             : {}),
-      ...(type   ? { type: type as InteractionType }      : {}),
+      ...userIdFilter,
+      ...(type ? { type: type as InteractionType } : {}),
       createdAt: { gte: since },
     },
     include: {

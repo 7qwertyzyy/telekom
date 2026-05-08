@@ -50,6 +50,7 @@ interface CustomerDetail {
   currentLandlineProvider: string | null;
   // Interessen
   aiLeadScore: number | null;
+  reactivatedAt: string | null;
   interestedInGlasfaser: boolean | null;
   interestedInMagentaTV: boolean | null;
   interestedInDevice: boolean | null;
@@ -254,14 +255,18 @@ export function KundenDetail({
     fetchCustomer();
   }
 
-  async function saveNotes() {
+  async function patchCustomer(payload: Record<string, unknown>) {
     await fetch(`/api/kunden/${customerId}`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ notes: notesValue }),
+      body: JSON.stringify(payload),
     });
-    setEditNotes(false);
     fetchCustomer();
+  }
+
+  async function saveNotes() {
+    await patchCustomer({ notes: notesValue });
+    setEditNotes(false);
   }
 
   if (loading) {
@@ -295,6 +300,12 @@ export function KundenDetail({
                   customer.status === "POTENZIELL" ? "bg-blue-100 text-blue-800" :
                   "bg-gray-100 text-gray-600"
                 }`}>{customer.status}</span>
+                {customer.reactivatedAt && customer.status !== "INAKTIV" && (
+                  <span className="flex items-center gap-1 text-xs px-2 py-0.5 rounded-full font-medium bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300">
+                    <RefreshCw className="h-2.5 w-2.5" />
+                    Reaktiviert
+                  </span>
+                )}
                 {customer.aiLeadScore != null ? (
                   <span className={`flex items-center gap-1 text-xs font-bold px-2 py-0.5 rounded-full ${
                     customer.aiLeadScore >= 70 ? "bg-red-100 text-red-700" :
@@ -333,6 +344,39 @@ export function KundenDetail({
           </Button>
         </div>
       </div>
+
+      {/* Reactivation banner */}
+      {customer.reactivatedAt && customer.status !== "INAKTIV" && (
+        <div className="flex items-center justify-between gap-4 rounded-xl border border-amber-300 bg-amber-50 dark:bg-amber-950/20 dark:border-amber-700 px-4 py-3">
+          <div className="flex items-center gap-2.5">
+            <RefreshCw className="h-4 w-4 text-amber-600 flex-shrink-0" />
+            <div>
+              <p className="text-sm font-semibold text-amber-800 dark:text-amber-300">
+                Kunde reaktiviert
+              </p>
+              <p className="text-xs text-amber-600 dark:text-amber-400">
+                Reaktiviert am {formatDate(customer.reactivatedAt)} — Wie hat sich der Kunde entschieden?
+              </p>
+            </div>
+          </div>
+          <div className="flex gap-2 flex-shrink-0">
+            <button
+              onClick={() => patchCustomer({ status: "INAKTIV" })}
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-red-100 text-red-700 hover:bg-red-200 dark:bg-red-900/30 dark:text-red-400 text-xs font-medium transition-colors"
+            >
+              <XCircle className="h-3.5 w-3.5" />
+              Hat abgelehnt
+            </button>
+            <button
+              onClick={() => patchCustomer({ reactivatedAt: null })}
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-green-100 text-green-700 hover:bg-green-200 dark:bg-green-900/30 dark:text-green-400 text-xs font-medium transition-colors"
+            >
+              <CheckCircle2 className="h-3.5 w-3.5" />
+              Aktiv bestätigen
+            </button>
+          </div>
+        </div>
+      )}
 
       {/* Quick Info */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3">

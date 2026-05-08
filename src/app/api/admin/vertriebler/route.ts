@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getSession, hashPassword } from "@/lib/auth";
+import { getTeamMemberIds } from "@/lib/team-helpers";
 
 export async function GET() {
   const session = await getSession();
@@ -8,10 +9,16 @@ export async function GET() {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
+  const idFilter = session.role === "MANAGER"
+    ? { id: { in: await getTeamMemberIds(session.userId) } }
+    : {};
+
   const users = await prisma.user.findMany({
-    where: { role: { in: ["SALES", "MANAGER"] } },
+    where: { role: { in: ["SALES", "MANAGER"] }, ...idFilter },
     include: {
       commissionRules: { where: { active: true } },
+      managedTeams: { select: { id: true, name: true } },
+      teamMemberships: { include: { team: { select: { id: true, name: true } } } },
       _count: {
         select: {
           assignedCustomers: true,

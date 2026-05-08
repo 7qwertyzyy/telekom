@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
 import {
@@ -22,6 +23,7 @@ import {
   ShieldCheck,
   Activity,
   Euro,
+  UsersRound,
 } from "lucide-react";
 import { useState } from "react";
 
@@ -29,6 +31,7 @@ interface NavItem {
   href: string;
   label: string;
   icon: React.ReactNode;
+  adminOnly?: boolean; // only ADMIN, not MANAGER/Teamleiter
 }
 
 interface NavSection {
@@ -69,20 +72,21 @@ const sections: NavSection[] = [
     label: "Administration",
     adminOnly: true,
     items: [
-      { href: "/admin/vertriebler",  label: "Vertriebler",  icon: <UserCog className="h-4 w-4" /> },
-      { href: "/admin/aufgaben",     label: "Aufgaben",     icon: <CheckSquare className="h-4 w-4" /> },
-      { href: "/admin/aktivitaeten", label: "Aktivitäten",  icon: <Activity className="h-4 w-4" /> },
-      { href: "/admin/provisionen",  label: "Provisionen",  icon: <Euro className="h-4 w-4" /> },
-      { href: "/admin/produkte",     label: "Produkte",     icon: <Package className="h-4 w-4" /> },
-      { href: "/admin/statistiken",  label: "Statistiken",  icon: <BarChart2 className="h-4 w-4" /> },
-      { href: "/einstellungen",      label: "Einstellungen",icon: <Settings className="h-4 w-4" /> },
+      { href: "/admin/vertriebler",  label: "Mitarbeiter",   icon: <UserCog className="h-4 w-4" /> },
+      { href: "/admin/teams",        label: "Teams",         icon: <UsersRound className="h-4 w-4" /> },
+      { href: "/admin/aufgaben",     label: "Aufgaben",      icon: <CheckSquare className="h-4 w-4" /> },
+      { href: "/admin/aktivitaeten", label: "Aktivitäten",   icon: <Activity className="h-4 w-4" /> },
+      { href: "/admin/provisionen",  label: "Provisionen",   icon: <Euro className="h-4 w-4" /> },
+      { href: "/admin/produkte",     label: "Produkte",      icon: <Package className="h-4 w-4" />,  adminOnly: true },
+      { href: "/admin/statistiken",  label: "Statistiken",   icon: <BarChart2 className="h-4 w-4" />, adminOnly: true },
+      { href: "/einstellungen",      label: "Einstellungen", icon: <Settings className="h-4 w-4" />, adminOnly: true },
     ],
   },
 ];
 
 const roleLabels: Record<string, { label: string; color: string }> = {
   ADMIN:   { label: "Admin",    color: "bg-red-100 text-red-700" },
-  MANAGER: { label: "Manager",  color: "bg-purple-100 text-purple-700" },
+  MANAGER: { label: "Teamleiter", color: "bg-purple-100 text-purple-700" },
   SALES:   { label: "Vertrieb", color: "bg-blue-100 text-blue-700" },
 };
 
@@ -95,6 +99,7 @@ interface SidebarProps {
 export function Sidebar({ userRole, userName, userEmail }: SidebarProps) {
   const pathname = usePathname();
   const isAdmin = userRole === "ADMIN" || userRole === "MANAGER";
+  const isSuperAdmin = userRole === "ADMIN";
   const [adminOpen, setAdminOpen] = useState(true);
 
   const role = roleLabels[userRole] ?? { label: userRole, color: "bg-gray-100 text-gray-600" };
@@ -110,8 +115,8 @@ export function Sidebar({ userRole, userName, userEmail }: SidebarProps) {
 
       {/* ── Logo ── */}
       <div className="flex items-center gap-3 border-b border-gray-200 px-4 py-4 dark:border-gray-800">
-        <div className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-xl bg-[var(--primary)]">
-          <span className="text-white font-extrabold text-base tracking-tight">T</span>
+        <div className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-xl overflow-hidden bg-white">
+          <Image src="/favicon.ico" alt="Telekom" width={36} height={36} className="object-contain" />
         </div>
         <div className="min-w-0">
           <p className="truncate text-sm font-bold text-gray-900 dark:text-white leading-tight">
@@ -148,9 +153,11 @@ export function Sidebar({ userRole, userName, userEmail }: SidebarProps) {
                 </button>
                 {adminOpen && (
                   <div className="space-y-0.5">
-                    {section.items.map((item) => (
-                      <NavLink key={item.href} item={item} pathname={pathname} />
-                    ))}
+                    {section.items
+                      .filter((item) => !item.adminOnly || isSuperAdmin)
+                      .map((item) => (
+                        <NavLink key={item.href} item={item} pathname={pathname} />
+                      ))}
                   </div>
                 )}
               </div>

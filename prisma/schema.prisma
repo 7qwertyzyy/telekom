@@ -206,8 +206,36 @@ model User {
   commissions       Commission[]
   commissionRules   CommissionRule[]
   aiLogs            AiLog[]
+  managedTeams      Team[]          @relation("TeamManager")
+  teamMemberships   TeamMember[]
 
   @@map("users")
+}
+
+model Team {
+  id          String       @id @default(cuid())
+  name        String
+  description String?
+  managerId   String?
+  manager     User?        @relation("TeamManager", fields: [managerId], references: [id])
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+
+  members     TeamMember[]
+
+  @@map("teams")
+}
+
+model TeamMember {
+  id       String   @id @default(cuid())
+  teamId   String
+  team     Team     @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  userId   String
+  user     User     @relation(fields: [userId], references: [id])
+  joinedAt DateTime @default(now())
+
+  @@unique([teamId, userId])
+  @@map("team_members")
 }
 
 model Customer {
@@ -258,6 +286,8 @@ model Customer {
 
   aiLeadScore              Int?
   aiLeadScoreUpdatedAt     DateTime?
+
+  reactivatedAt            DateTime?
 
   createdAt                DateTime          @default(now())
   updatedAt                DateTime          @updatedAt

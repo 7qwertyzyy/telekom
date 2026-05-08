@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getSession } from "@/lib/auth";
+import { getTeamMemberIds } from "@/lib/team-helpers";
 import { addDays, startOfMonth, endOfMonth } from "date-fns";
 
 export async function GET() {
@@ -8,8 +9,18 @@ export async function GET() {
   if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
   const isAdmin = session.role === "ADMIN" || session.role === "MANAGER";
-  const userFilter = !isAdmin ? { assignedUserId: session.userId } : {};
-  const commissionFilter = !isAdmin ? { userId: session.userId } : {};
+  let userFilter: Record<string, unknown> = {};
+  let commissionFilter: Record<string, unknown> = {};
+  let teamMemberIds: string[] = [];
+
+  if (!isAdmin) {
+    userFilter = { assignedUserId: session.userId };
+    commissionFilter = { userId: session.userId };
+  } else if (session.role === "MANAGER") {
+    teamMemberIds = await getTeamMemberIds(session.userId);
+    userFilter = { assignedUserId: { in: teamMemberIds } };
+    commissionFilter = { userId: { in: teamMemberIds } };
+  }
 
   const now = new Date();
   const monthStart = startOfMonth(now);
@@ -105,9 +116,10 @@ export async function GET() {
   }> = [];
 
   if (isAdmin) {
+    const memberScope = session.role === "MANAGER" ? { id: { in: teamMemberIds } } : {};
     const [teamUsers, taskGroups, overdueGroups, wonGroups, commGroups] = await Promise.all([
       prisma.user.findMany({
-        where: { active: true },
+        where: { active: true, role: { not: "ADMIN" }, ...memberScope },
         select: { id: true, name: true, role: true, _count: { select: { assignedCustomers: true } } },
         orderBy: { name: "asc" },
       }),
@@ -134,7 +146,6 @@ export async function GET() {
     ]);
 
     teamPerformance = teamUsers
-      .filter(u => u.role !== "ADMIN")
       .map(u => ({
         id: u.id,
         name: u.name,

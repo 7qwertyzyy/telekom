@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getSession, hashPassword } from "@/lib/auth";
+import { getTeamMemberIds } from "@/lib/team-helpers";
 import { startOfYear } from "date-fns";
 
 export async function GET(_req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
@@ -10,12 +11,24 @@ export async function GET(_req: NextRequest, { params }: { params: Promise<{ id:
   }
 
   const { id } = await params;
+
+  if (session.role === "MANAGER") {
+    const memberIds = await getTeamMemberIds(session.userId);
+    if (!memberIds.includes(id)) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 403 });
+    }
+  }
+
   const yearStart = startOfYear(new Date());
 
   const [user, tasks, opportunities, interactions, commissions] = await Promise.all([
     prisma.user.findUnique({
       where: { id },
-      select: { id: true, name: true, email: true, phone: true, role: true, active: true, createdAt: true },
+      select: {
+        id: true, name: true, email: true, phone: true, role: true, active: true, createdAt: true,
+        managedTeams: { select: { id: true, name: true, description: true, members: { select: { user: { select: { id: true, name: true } } } } } },
+        teamMemberships: { include: { team: { select: { id: true, name: true, manager: { select: { id: true, name: true } } } } } },
+      },
     }),
     prisma.task.findMany({
       where: { assignedUserId: id },

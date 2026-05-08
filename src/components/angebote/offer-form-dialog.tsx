@@ -228,23 +228,24 @@ export function OfferFormDialog({ customerId: initialCustomerId, customerName: i
                 onChange={(e) => update("expectedCommission", e.target.value)}
               />
             </div>
-            <div className="space-y-2">
-              <Label>Status</Label>
-              <Select value={form.status} onValueChange={(v) => update("status", v)}>
-                <SelectTrigger>
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="ERSTELLT">Erstellt</SelectItem>
-                  <SelectItem value="GESENDET">Gesendet</SelectItem>
-                  <SelectItem value="INTERESSIERT">Interessiert</SelectItem>
-                  <SelectItem value="WARTET_AUF_ANTWORT">Wartet auf Antwort</SelectItem>
-                  <SelectItem value="ANGENOMMEN">Angenommen</SelectItem>
-                  <SelectItem value="ABGELEHNT">Abgelehnt</SelectItem>
-                  <SelectItem value="ABGELAUFEN">Abgelaufen</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
+            {isEdit && (
+              <div className="space-y-2">
+                <Label>Status</Label>
+                <Select value={form.status} onValueChange={(v) => update("status", v)}>
+                  <SelectTrigger>
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="GESENDET">Gesendet</SelectItem>
+                    <SelectItem value="INTERESSIERT">Interessiert</SelectItem>
+                    <SelectItem value="WARTET_AUF_ANTWORT">Wartet auf Antwort</SelectItem>
+                    <SelectItem value="ANGENOMMEN">Angenommen</SelectItem>
+                    <SelectItem value="ABGELEHNT">Abgelehnt</SelectItem>
+                    <SelectItem value="ABGELAUFEN">Abgelaufen</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+            )}
           </div>
 
           <div className="grid grid-cols-2 gap-3">

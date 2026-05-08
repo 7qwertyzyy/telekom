@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { Plus, Phone, Edit } from "lucide-react";
+import { Plus, Phone, Edit, Trash2 } from "lucide-react";
 import { formatDate, formatCurrency } from "@/lib/utils";
 import { OfferFormDialog } from "./offer-form-dialog";
 
@@ -55,6 +55,12 @@ export function AngeboteList({ userRole }: { userRole: string }) {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ status }),
     });
+    fetchOffers();
+  }
+
+  async function deleteOffer(id: string) {
+    if (!confirm("Angebot wirklich löschen?")) return;
+    await fetch(`/api/angebote/${id}`, { method: "DELETE" });
     fetchOffers();
   }
 
@@ -124,12 +130,10 @@ export function AngeboteList({ userRole }: { userRole: string }) {
                           onClick={() => setEditOffer(o)}>
                           <Edit className="h-3 w-3" />
                         </Button>
-                        {o.status === "ERSTELLT" && (
-                          <Button size="sm" variant="outline" className="text-xs h-7"
-                            onClick={() => updateStatus(o.id, "GESENDET")}>
-                            Senden
-                          </Button>
-                        )}
+                        <Button size="sm" variant="ghost" className="text-xs h-7 px-2 text-red-500 hover:text-red-700 hover:bg-red-50"
+                          onClick={() => deleteOffer(o.id)}>
+                          <Trash2 className="h-3 w-3" />
+                        </Button>
                         {(o.status === "GESENDET" || o.status === "WARTET_AUF_ANTWORT" || o.status === "INTERESSIERT") && (
                           <>
                             <Button size="sm" variant="success" className="text-xs h-7"

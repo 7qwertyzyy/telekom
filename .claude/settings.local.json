@@ -9,7 +9,14 @@
       "PowerShell(Get-ChildItem -Path \"C:\\\\Users\\\\raxxm\\\\telecom-sales-os\\\\src\\\\app\\\\api\" -Recurse -File | Where-Object {$_.Name -match \"route\"} | Select-Object -ExpandProperty FullName | Sort-Object)",
       "Bash(Get-ChildItem *)",
       "Bash(npx tsc *)",
-      "Bash(grep -n 'UserFindManyArgs\\\\|User$assignedCustomersArgs' 'C:\\\\Users\\\\raxxm\\\\telecom-sales-os\\\\src\\\\generated\\\\prisma\\\\index.d.ts')"
+      "Bash(grep -n 'UserFindManyArgs\\\\|User$assignedCustomersArgs' 'C:\\\\Users\\\\raxxm\\\\telecom-sales-os\\\\src\\\\generated\\\\prisma\\\\index.d.ts')",
+      "Bash(npx prisma *)",
+      "PowerShell(npx prisma migrate dev --name add_teams 2>&1)",
+      "PowerShell(npx prisma db push 2>&1; npx prisma generate 2>&1)",
+      "PowerShell(cd \"C:\\\\Users\\\\raxxm\\\\telecom-sales-os\"; $env:DATABASE_URL = \"postgresql://postgres.xwidhxnqlsrmggoaylax:Benng953843!@aws-0-eu-west-1.pooler.supabase.com:5432/postgres\"; npx prisma db push --accept-data-loss 2>&1 | Select-Object -Last 10)",
+      "Bash(Select-String -Pattern \"seed|prisma\" -Context 0,1)",
+      "PowerShell(npm run *)",
+      "PowerShell(cd C:\\\\Users\\\\raxxm\\\\telecom-sales-os; $env:DATABASE_URL = \"postgresql://postgres.xwidhxnqlsrmggoaylax:Benng953843!@aws-0-eu-west-1.pooler.supabase.com:5432/postgres\"; npx ts-node --compiler-options '{\\\\\"module\\\\\":\\\\\"CommonJS\\\\\"}' prisma/seed.ts 2>&1)"
     ]
   }
 }
